@@ -9948,20 +9948,34 @@ if (data.tank_status !== undefined) {
         }
 
     }
-    // ===================== COMMAND RESULT =====================
+   // ===================== COMMAND RESULT =====================
 if (topic === MQTT_TOPIC_RESULT) {
 
     try {
 
         const data = JSON.parse(message.toString());
 
-        console.log(
-            "[MQTT] Command Result:",
-            data
-        );
+        console.log("[MQTT] Command Result:", data);
 
+        // 1. Hasil deteksi AI / YOLO
+        if (
+            data.status === "success" ||
+            data.success === true ||
+            Array.isArray(data.detections)
+        ) {
 
-        if (data.result === "REJECTED") {
+            console.log("[MQTT] YOLO Detection Result:", data);
+
+            if (typeof updateAIResult === "function") {
+                updateAIResult(data);
+            } else {
+                console.error("[AI] updateAIResult() tidak ditemukan");
+            }
+
+        }
+
+        // 2. Respons perintah pompa
+        else if (data.result === "REJECTED") {
 
             alert(
                 "⚠️ PERINTAH DITOLAK\n\n" +
@@ -9978,6 +9992,12 @@ if (topic === MQTT_TOPIC_RESULT) {
                 "✅ Perintah diterima:",
                 data.pump
             );
+
+        }
+
+        else {
+
+            console.warn("[MQTT] Format result tidak dikenali:", data);
 
         }
 
