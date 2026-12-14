@@ -12768,7 +12768,7 @@ function updateAIResult(data) {
     // Hitung jumlah tanaman berdasarkan kelas
     detections.forEach(function(item) {
 
-        const plantClass = String(item.class || "")
+        const plantClass = String(item.class_name || item.class || "")
             .toLowerCase();
 
         if (plantClass === "healthy") {
@@ -12848,7 +12848,7 @@ function updateAIResult(data) {
 
             detections.forEach(function(item, index) {
 
-                const plantClass = String(item.class || "Unknown")
+                const plantClass = String(item.class_name || item.class || "Unknown")
                     .toUpperCase();
 
                 let itemConfidence = Number(item.confidence);
