@@ -12727,54 +12727,166 @@ function ubahMode(mode) {
 
 // ===================== AI RESULT =====================
 
+
 function updateAIResult(data) {
 
-    if (!data) {
+    if (!data) return;
+
+    console.log("[AI] YOLO Result:", data);
+
+    const status = document.getElementById("aiStatus");
+    const prediction = document.getElementById("aiPrediction");
+    const confidence = document.getElementById("aiConfidence");
+
+    const totalPlants = document.getElementById("detectedPlants");
+    const healthyPlants = document.getElementById("detectedHealthy");
+    const wiltedPlants = document.getElementById("detectedWilted");
+
+    const probHealthy = document.getElementById("probHealthy");
+    const probWilted = document.getElementById("probWilted");
+
+    const detectionList = document.getElementById("detectionList");
+
+    // Periksa status YOLO
+    if (data.status !== "success" && data.success !== true) {
+
+        if (status) status.textContent = "ERROR";
+
+        console.error("[AI] Deteksi gagal:", data);
+
         return;
     }
 
-    console.log("[AI] Result:", data);
+    // Ambil data deteksi
+    const detections = Array.isArray(data.detections)
+        ? data.detections
+        : [];
 
-    const prediction =
-        data.prediction || "-";
+    let healthy = 0;
+    let wilted = 0;
 
-    const confidence =
-        data.confidence !== undefined
-            ? Number(data.confidence).toFixed(2) + "%"
-            : "-";
+    // Hitung jumlah tanaman berdasarkan kelas
+    detections.forEach(function(item) {
 
-    const probabilities =
-        data.probabilities || {};
+        const plantClass = String(item.class || "")
+            .toLowerCase();
 
-    document.getElementById("aiPrediction").textContent =
-        prediction.toUpperCase();
+        if (plantClass === "healthy") {
+            healthy++;
+        }
 
-    document.getElementById("aiConfidence").textContent =
-        confidence;
+        else if (plantClass === "wilted") {
+            wilted++;
+        }
 
-    document.getElementById("probHealthy").textContent =
-        probabilities.healthy !== undefined
-            ? Number(probabilities.healthy).toFixed(2) + "%"
-            : "-";
+    });
 
-    document.getElementById("probWilted").textContent =
-        probabilities.wilted !== undefined
-            ? Number(probabilities.wilted).toFixed(2) + "%"
-            : "-";
+    const total = detections.length;
 
-    const status =
-        document.getElementById("aiStatus");
-
-    if (data.success === true) {
-
-        status.textContent = "AI READY";
-
-    } else {
-
-        status.textContent = "ERROR";
-
+    // Overall prediction
+    if (prediction) {
+        prediction.textContent =
+            data.prediction
+                ? String(data.prediction).toUpperCase()
+                : "-";
     }
+
+    // Confidence keseluruhan
+    if (confidence) {
+
+        let conf = Number(data.confidence);
+
+        if (Number.isFinite(conf)) {
+
+            confidence.textContent = conf.toFixed(2) + "%";
+
+        } else {
+
+            confidence.textContent = "-";
+
+        }
+    }
+
+    // Jumlah tanaman
+    if (totalPlants) {
+        totalPlants.textContent =
+            data.detection_count ?? total;
+    }
+
+    if (healthyPlants) {
+        healthyPlants.textContent = healthy;
+    }
+
+    if (wiltedPlants) {
+        wiltedPlants.textContent = wilted;
+    }
+
+    // YOLO worker tidak mengirim probabilitas kelas.
+    // Jadi jangan tampilkan angka probabilitas palsu.
+    if (probHealthy) probHealthy.textContent = "-";
+    if (probWilted) probWilted.textContent = "-";
+
+    // Status AI
+    if (status) {
+        status.textContent = "AI READY";
+    }
+
+    // Tampilkan daftar tanaman
+    if (detectionList) {
+
+        detectionList.innerHTML = "";
+
+        if (total === 0) {
+
+            const empty = document.createElement("div");
+            empty.className = "plant-empty";
+            empty.textContent = "No plants detected.";
+
+            detectionList.appendChild(empty);
+
+        } else {
+
+            detections.forEach(function(item, index) {
+
+                const plantClass = String(item.class || "Unknown")
+                    .toUpperCase();
+
+                let itemConfidence = Number(item.confidence);
+
+                const row = document.createElement("div");
+
+                row.className = "plant-detection-item";
+
+                const label = document.createElement("span");
+
+                label.textContent =
+                    "Plant " + (index + 1) + " - " + plantClass;
+
+                const score = document.createElement("strong");
+
+                score.textContent =
+                    Number.isFinite(itemConfidence)
+                        ? (itemConfidence <= 1
+                            ? (itemConfidence * 100).toFixed(2)
+                            : itemConfidence.toFixed(2)) + "%"
+                        : "-";
+
+                row.appendChild(label);
+                row.appendChild(score);
+
+                detectionList.appendChild(row);
+
+            });
+
+        }
+    }
+
+    console.log("[AI] Total:", total);
+    console.log("[AI] Healthy:", healthy);
+    console.log("[AI] Wilted:", wilted);
+
 }
+
 // ===================== START MQTT =====================
 try {
     connectMQTT();
