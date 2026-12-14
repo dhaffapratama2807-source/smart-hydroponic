@@ -7571,8 +7571,8 @@ body.dark-theme .history-stat strong {
 
         <div class="camera-header">
             <h3>ESP32-CAM</h3>
-            <span class="camera-status">
-                ● LIVE
+            <span id="cameraStatus" class="camera-status">
+                 ● CONNECTING
             </span>
         </div>
 
@@ -12968,6 +12968,25 @@ function updateDateTime() {
 updateDateTime();
 
 setInterval(updateDateTime, 1000);
+
+// ================= CAMERA CONNECTION STATUS =================
+
+const cameraStream = document.getElementById("esp32camStream");
+const cameraStatus = document.getElementById("cameraStatus");
+
+if (cameraStream && cameraStatus) {
+
+    cameraStream.onload = function () {
+        cameraStatus.textContent = "● LIVE";
+        cameraStatus.style.color = "#0b5d1e";
+    };
+
+    cameraStream.onerror = function () {
+        cameraStatus.textContent = "● OFFLINE";
+        cameraStatus.style.color = "#d32f2f";
+    };
+
+}
 
 </script>
 
