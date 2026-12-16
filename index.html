@@ -7577,12 +7577,22 @@ body.dark-theme .history-stat strong {
         </div>
 
         <div class="camera-view">
-            <img
-                id="esp32camStream"
-    src="https://cam.rdverse.site/stream"
-    alt="ESP32-CAM Live Stream"
-            >
-        </div>
+
+    <!-- Live stream: jangan diganti oleh YOLO -->
+    <img
+        id="esp32camStream"
+        src="https://cam.rdverse.site/stream"
+        alt="ESP32-CAM Live Stream"
+    >
+
+    <!-- Hasil deteksi YOLO -->
+    <img
+        id="aiAnnotatedImage"
+        alt="YOLO Bounding Box"
+        style="width:100%; display:none; margin-top:10px; border-radius:8px;"
+    >
+
+</div>
 
     </div>
 
