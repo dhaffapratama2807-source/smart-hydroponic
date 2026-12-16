@@ -12777,19 +12777,22 @@ function updateAIResult(data) {
     }
 
     // Tampilkan gambar hasil anotasi YOLO
+// Tampilkan hasil anotasi pada elemen terpisah
 if (data.annotated_url) {
-    const cameraImage = document.getElementById("esp32camStream");
 
-    if (cameraImage) {
+    const aiImage = document.getElementById("aiAnnotatedImage");
+
+    if (aiImage) {
+
         const imageUrl = data.annotated_url.startsWith("http")
             ? data.annotated_url
             : "https://cam.rdverse.site/camera_logs/" +
               data.annotated_url.replace(/^\/+/, "");
 
-        cameraImage.src = imageUrl + "?t=" + Date.now();
+        aiImage.src = imageUrl + "?t=" + Date.now();
+        aiImage.style.display = "block";
     }
 }
-
     // Ambil data deteksi
     const detections = Array.isArray(data.detections)
         ? data.detections
